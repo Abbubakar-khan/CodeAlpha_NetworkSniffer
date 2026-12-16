@@ -3,26 +3,30 @@
 **Author:** Muhammad Abbubakar · Rustam, Mardan, Pakistan
 **Internship:** CodeAlpha Cyber Security (1 month)
 
-A small, readable Python packet sniffer built with **Scapy**. It captures
-network packets and shows, in plain language, who is talking to whom:
-source IP, destination IP, protocol (TCP / UDP / ICMP), ports, packet size
-and a short payload preview. At the end it prints a summary — protocol
-counts and the busiest talkers on the network.
+This is a small packet sniffer I wrote in Python with **Scapy**. When it
+runs, each packet becomes one readable line: the time, source IP,
+destination IP, protocol (TCP, UDP or ICMP), the ports, the size, and a
+short preview of the payload. When capture stops, it prints a summary —
+how many packets of each protocol, and which addresses talked the most.
 
-## Why I built it this way
+## Why I built it like this
 
-Most beginner sniffers dump raw bytes that nobody can read. I wanted output
-a student can actually learn from, so every line answers four questions:
-*When? Who → whom? Which protocol and port? How big, and what does the
-payload look like?* The demo mode means anyone can see it work in five
-seconds, even without admin rights.
+The first sniffers I tried as a beginner printed raw bytes. Honestly, I
+learned nothing from them. So my goal here was different: every line
+should answer simple questions. Who sent this? To whom? On which port?
+And can I actually read what is inside, or is it encrypted?
 
-## Safety first
+Live capture needs admin rights, which stops many students before they
+even start. That is why I added `--demo` mode with sample packets — you
+can see exactly what the output looks like in a few seconds, no admin
+needed. I tested that mode myself before submitting.
 
-- Run it **only on your own computer / home network** or a lab you own.
+## Safety first, please
+
+- Only run this on your own computer or your home network.
 - Capturing other people's traffic without permission can be illegal.
-- The tool only *reads* packets. It never modifies or injects traffic,
-  and it does not save payloads to disk.
+- The tool only reads packets. It does not change, inject or forward
+  anything, and it does not save payloads to disk.
 
 ## Install
 
@@ -30,47 +34,44 @@ seconds, even without admin rights.
 pip install -r requirements.txt
 ```
 
-Windows users also need [Npcap](https://npcap.com) for live capture.
+On Windows you will also need [Npcap](https://npcap.com) for live capture.
 
-## Run
+## How to run
 
 ```bash
-# 1) Demo — sample packets, no admin needed (start here)
+# Start here — sample packets, no admin needed
 python3 network_sniffer.py --demo
 
-# 2) Live capture — 20 packets (admin / sudo required)
+# Live capture, 20 packets (admin / sudo required)
 sudo python3 network_sniffer.py --count 20
 
-# 3) Only HTTPS traffic on a specific interface
+# Only HTTPS traffic on one interface
 sudo python3 network_sniffer.py --iface wlan0 --filter "tcp port 443" --count 50
 
-# 4) Analyse a saved capture file
+# Read a saved capture file instead
 python3 network_sniffer.py --pcap capture.pcap
 ```
 
-## Sample output
+## Reading the sample output
 
-See [`sample_output.txt`](sample_output.txt). The interesting part:
+`sample_output.txt` shows the demo run with my notes. The part that
+surprised me most: with HTTPS (port 443) you can see the addresses but
+not the message, while plain HTTP (port 80) shows the request in clear
+text. DNS lookups on port 53 are also visible, which is why
+DNS-over-HTTPS exists. Small tool, big lesson.
 
-| Traffic | What the sniffer sees | Lesson |
-|---|---|---|
-| TCP 443 (HTTPS) | IPs and ports only, payload encrypted | Encryption works |
-| UDP 53 (DNS) | The domain being looked up | Plain DNS leaks browsing |
-| TCP 80 (HTTP) | Full readable request line | Never send secrets over HTTP |
-| ICMP | Ping traffic | Useful for diagnostics |
+## What this task taught me
 
-## What I learned
+- A packet has layers — Ethernet, then IP, then TCP/UDP, then the actual
+  data. Scapy lets you peel those layers one by one.
+- Even when content is encrypted, the metadata is not: IPs, ports,
+  timing and size still tell a story.
+- A BPF filter like `tcp port 443` keeps a capture small and useful.
+- Needing sudo for live capture is not a bug. Raw sockets are powerful,
+  so the permission check is itself a security control.
 
-- A packet is layered: Ethernet → IP → TCP/UDP → payload. Scapy makes
-  each layer easy to inspect.
-- Metadata (IPs, ports, timing, size) is visible even when content is
-  encrypted — privacy is more than just hiding the message.
-- BPF filters (`tcp port 443`) keep captures small and focused.
-- Live capture needs elevated privileges because raw sockets are powerful;
-  that permission gate is itself a security control.
+## Files in this folder
 
-## Files
-
-- `network_sniffer.py` — the sniffer (commented, beginner-friendly)
-- `requirements.txt` — dependencies (Scapy)
-- `sample_output.txt` — demo output with explanation
+- `network_sniffer.py` — the sniffer itself, commented so beginners can follow
+- `requirements.txt` — just Scapy
+- `sample_output.txt` — demo output with my explanation underneath

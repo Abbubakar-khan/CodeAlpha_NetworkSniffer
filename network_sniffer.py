@@ -2,8 +2,10 @@
 """
 CodeAlpha Cyber Security — Task 1: Basic Network Sniffer
 Author : Muhammad Abbubakar (Rustam, Mardan, Pakistan)
-Purpose: Educational packet capture. Shows how data moves on a network:
-         source IP, destination IP, protocol, ports and a short payload preview.
+Why I made it: when I started learning networks, raw packet dumps taught
+me nothing. So this tool prints each packet as one readable line - who
+sent it, where it is going, which protocol and ports, and a short
+preview of the payload if there is one.
 
 Safety / ethics
 ---------------
@@ -33,7 +35,7 @@ from datetime import datetime
 
 try:
     from scapy.all import IP, TCP, UDP, ICMP, Raw, rdpcap, sniff
-except ImportError:  # friendly message instead of a traceback
+except ImportError:  # a clear message beats a scary traceback for beginners
     sys.exit("Scapy is not installed. Run:  pip install -r requirements.txt")
 
 
@@ -41,7 +43,7 @@ PROTOCOL_NAMES = {1: "ICMP", 6: "TCP", 17: "UDP"}
 
 
 def payload_preview(packet, limit=48):
-    """Return a short, printable preview of the payload (never the full data)."""
+    """Short printable preview of the payload. Deliberately never the full data."""
     if not packet.haslayer(Raw):
         return "-"
     raw = bytes(packet[Raw].load)
@@ -50,7 +52,7 @@ def payload_preview(packet, limit=48):
 
 
 def describe(packet):
-    """Turn one packet into a readable one-line summary (or None to skip)."""
+    """One packet in, one readable summary out. Returns None for non-IP packets."""
     if not packet.haslayer(IP):
         return None
     ip = packet[IP]
@@ -90,7 +92,8 @@ def print_summary(rows):
 
 
 def run_demo():
-    """Sample packets so anyone can see the output without admin rights."""
+    """Built-in sample packets. I added this so students without admin
+    rights can still see real output before trying live capture."""
     from scapy.all import Ether
     samples = [
         Ether() / IP(src="192.168.1.10", dst="142.250.72.14") / TCP(sport=53124, dport=443) / Raw(b"\x16\x03\x01 encrypted TLS hello"),
@@ -98,7 +101,7 @@ def run_demo():
         Ether() / IP(src="192.168.1.1", dst="192.168.1.10") / ICMP(),
         Ether() / IP(src="192.168.1.10", dst="93.184.216.34") / TCP(sport=53130, dport=80) / Raw(b"GET / HTTP/1.1 Host: example.com"),
     ]
-    print("DEMO MODE — sample packets (no live capture)\n")
+    print("Demo mode - sample packets, nothing is being captured live\n")
     rows = [describe(p) for p in samples]
     for row in rows:
         print_row(row)

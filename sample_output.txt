@@ -1,4 +1,4 @@
-DEMO MODE — sample packets (no live capture)
+My demo run (sample packets, no live capture needed)
 
 14:32:05  TCP   192.168.1.10     -> 142.250.72.14    ports 53124 -> 443       77 B   ... encrypted TLS hello
 14:32:05  UDP   192.168.1.10     -> 8.8.8.8          ports 5353 -> 53         64 B   DNS query: example.com
@@ -11,13 +11,14 @@ Protocols : TCP=2, UDP=1, ICMP=1
 Top talkers: 192.168.1.10 (3), 192.168.1.1 (1)
 ========================================================================
 
-What this tells us
-------------------
-* TCP port 443  = secure web traffic (HTTPS). Payload is encrypted, so a
-  sniffer can see WHO is talking, but not WHAT is being said. Good.
-* UDP port 53   = DNS. Plain DNS queries are visible — this is why
-  DNS-over-HTTPS exists.
-* ICMP          = ping / network diagnostics.
-* TCP port 80   = plain HTTP. The request line is fully readable. Anything
-  sent over HTTP (passwords, forms) can be read by anyone on the path.
-  That is exactly why HTTPS matters.
+My notes on what this shows
+---------------------------
+* Port 443 is HTTPS. I can see which two machines are talking, but the
+  message itself is encrypted. That is encryption doing its job.
+* Port 53 is DNS, and plain DNS is readable — anyone watching can see
+  which site was looked up. This is the reason DNS-over-HTTPS was made.
+* ICMP is just ping, the network checking if a machine is alive.
+* Port 80 is old plain HTTP. The request line is fully readable. If a
+  password or form ever travels like this, anyone on the path can read
+  it. After seeing this with my own eyes, I understand why every site
+  must use HTTPS.
