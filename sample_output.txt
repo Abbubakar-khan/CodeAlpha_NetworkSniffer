@@ -1,0 +1,23 @@
+DEMO MODE — sample packets (no live capture)
+
+14:32:05  TCP   192.168.1.10     -> 142.250.72.14    ports 53124 -> 443       77 B   ... encrypted TLS hello
+14:32:05  UDP   192.168.1.10     -> 8.8.8.8          ports 5353 -> 53         64 B   DNS query: example.com
+14:32:05  ICMP  192.168.1.1      -> 192.168.1.10     ports -                  42 B   -
+14:32:05  TCP   192.168.1.10     -> 93.184.216.34    ports 53130 -> 80        86 B   GET / HTTP/1.1 Host: example.com
+
+========================================================================
+Capture summary — 4 packets
+Protocols : TCP=2, UDP=1, ICMP=1
+Top talkers: 192.168.1.10 (3), 192.168.1.1 (1)
+========================================================================
+
+What this tells us
+------------------
+* TCP port 443  = secure web traffic (HTTPS). Payload is encrypted, so a
+  sniffer can see WHO is talking, but not WHAT is being said. Good.
+* UDP port 53   = DNS. Plain DNS queries are visible — this is why
+  DNS-over-HTTPS exists.
+* ICMP          = ping / network diagnostics.
+* TCP port 80   = plain HTTP. The request line is fully readable. Anything
+  sent over HTTP (passwords, forms) can be read by anyone on the path.
+  That is exactly why HTTPS matters.
